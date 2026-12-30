@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>yt-dlp Web</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d9488'/%3E%3Cpath d='M16 7v12m0 0l-5-5m5 5l5-5M8 23h16' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">yt-dlp Web</div>
+          <div class="brand-sub" id="versionSubtitle">Connecting…</div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Primary navigation">
+        <button class="tab-btn active" data-tab="queue" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+          <span>Queue</span>
+          <span class="tab-badge" id="navQueueCount">0</span>
+        </button>
+        <button class="tab-btn" data-tab="files" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span>Library</span>
+        </button>
+        <button class="tab-btn" data-tab="settings" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="topbar-actions">
+        <div class="live-pill" id="liveIndicator" title="Real-time updates">
+          <span class="live-dot"></span>
+          <span id="liveText">Connecting</span>
+        </div>
+        <button class="icon-btn" id="themeToggle" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+          <svg id="themeIconMoon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main -->
+    <main class="main-content">
+      <!-- QUEUE TAB -->
+      <section id="tab-queue" class="tab-panel active">
+        <!-- Composer Card -->
+        <div class="card composer-card">
+          <div class="composer-header">
+            <h1>Add Download</h1>
+            <label class="toggle-chip">
+              <input type="checkbox" id="batchModeToggle" />
+              <span>Batch URLs</span>
+            </label>
+          </div>
+
+          <div id="singleUrlRow" class="url-row">
+            <input
+              type="url"
+              id="urlInput"
+              class="input url-input"
+              placeholder="Paste a video or playlist URL (https://…)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="btn btn-secondary" id="probeBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+              <span>Inspect</span>
+            </button>
+          </div>
+
+          <div id="batchUrlRow" class="hidden">
+            <textarea
+              id="batchUrlsInput"
+              class="input textarea"
+              rows="4"
+              placeholder="Paste one URL per line…"
+              spellcheck="false"
+            ></textarea>
+          </div>
+
+          <!-- Probe Preview -->
+          <div id="probePreview" class="probe-preview hidden"></div>
+
+          <!-- Controls Grid -->
+          <div class="controls-grid">
+            <div class="control-group">
+              <label class="field-label">Mode</label>
+              <div class="segmented" id="modeSegment">
+                <button type="button" class="seg-btn active" data-mode="video">Video</button>
+                <button type="button" class="seg-btn" data-mode="audio">Audio</button>
+                <button type="button" class="seg-btn" data-mode="custom">Custom</button>
+              </div>
+            </div>
+
+            <div class="control-group" id="qualityGroup">
+              <label class="field-label" for="qualitySelect">Quality</label>
+              <select id="qualitySelect" class="input select">
+                <option value="best">Best available</option>
+                <option value="2160">4K (2160p)</option>
+                <option value="1440">1440p</option>
+                <option value="1080">1080p</option>
+                <option value="720">720p</option>
+                <option value="480">480p</option>
+                <option value="360">360p</option>
+              </select>
+            </div>
+
+            <div class="control-group" id="containerGroup">
+              <label class="field-label" for="containerSelect">Format</label>
+              <select id="containerSelect" class="input select">
+                <option value="mp4">MP4</option>
+                <option value="mkv">MKV</option>
+                <option value="webm">WebM</option>
+              </select>
+            </div>
+
+            <div class="control-group hidden" id="customFormatGroup">
+              <label class="field-label" for="customFormatInput">Format ID / Selector</label>
+              <input id="customFormatInput" type="text" class="input" placeholder="e.g. 137+140 or bestvideo+bestaudio" />
+            </div>
+
+            <div class="control-group enqueue-group">
+              <button class="btn btn-primary btn-lg" id="enqueueBtn" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+                <span>Add to Queue</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Advanced Collapsible -->
+          <details class="advanced-details">
+            <summary>Advanced options</summary>
+            <div class="advanced-grid">
+              <div class="control-group">
+                <label class="field-label" for="subfolderInput">Subfolder (inside /downloads)</label>
+                <input id="subfolderInput" type="text" class="input" placeholder="e.g. Music or Podcasts" />
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="templateInput">Filename template (optional)</label>
+                <input id="templateInput" type="text" class="input" placeholder="Uses default from Settings" />
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="playlistItemsInput">Playlist items (optional)</label>
+                <input id="playlistItemsInput" type="text" class="input" placeholder="e.g. 1-5,8" />
+              </div>
+              <div class="checks-row">
+                <label class="check-label"><input type="checkbox" id="optMetadata" checked /> Embed metadata</label>
+                <label class="check-label"><input type="checkbox" id="optThumbnail" checked /> Embed thumbnail</label>
+                <label class="check-label"><input type="checkbox" id="optSubtitles" /> Download subtitles</label>
+                <label class="check-label"><input type="checkbox" id="optSponsorblock" /> SponsorBlock remove</label>
+                <label class="check-label"><input type="checkbox" id="optNoPlaylist" checked /> Single video only</label>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Metrics Strip -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label">Active</div>
+            <div class="stat-value accent" id="statActive">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Queued</div>
+            <div class="stat-value" id="statQueued">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value success" id="statCompleted">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value danger" id="statFailed">0</div>
+          </div>
+        </div>
+
+        <!-- Queue Toolbar -->
+        <div class="toolbar">
+          <div class="filter-pills" id="queueFilters">
+            <button class="pill active" data-filter="all">All</button>
+            <button class="pill" data-filter="active">Active</button>
+            <button class="pill" data-filter="queued">Queued</button>
+            <button class="pill" data-filter="completed">Completed</button>
+            <button class="pill" data-filter="failed">Failed</button>
+          </div>
+          <div class="toolbar-right">
+            <input type="search" id="queueSearch" class="input search-input" placeholder="Filter queue…" />
+            <button class="btn btn-secondary btn-sm" id="clearCompletedBtn" type="button">Clear completed</button>
+          </div>
+        </div>
+
+        <!-- Jobs List -->
+        <div id="jobsList" class="jobs-list"></div>
+      </section>
+
+      <!-- FILES / LIBRARY TAB -->
+      <section id="tab-files" class="tab-panel">
+        <div class="card">
+          <div class="library-header">
+            <div>
+              <h2>Downloaded Library</h2>
+              <div class="muted" id="librarySummary">0 files</div>
+            </div>
+            <div class="toolbar-right">
+              <input type="search" id="filesSearch" class="input search-input" placeholder="Search files…" />
+              <button class="btn btn-secondary btn-sm" id="refreshFilesBtn" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="filesList" class="files-list"></div>
+        </div>
+      </section>
+
+      <!-- SETTINGS TAB -->
+      <section id="tab-settings" class="tab-panel">
+        <div class="settings-grid">
+          <form class="card" id="settingsForm">
+            <h2>Download Defaults</h2>
+            <div class="form-grid">
+              <div class="control-group">
+                <label class="field-label" for="setMaxConcurrent">Max concurrent downloads</label>
+                <input id="setMaxConcurrent" type="number" min="1" max="8" class="input" />
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setRateLimit">Rate limit (optional)</label>
+                <input id="setRateLimit" type="text" class="input" placeholder="e.g. 5M or 500K" />
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setDefaultMode">Default mode</label>
+                <select id="setDefaultMode" class="input select">
+                  <option value="video">Video</option>
+                  <option value="audio">Audio</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setDefaultQuality">Default quality</label>
+                <select id="setDefaultQuality" class="input select">
+                  <option value="best">Best available</option>
+                  <option value="2160">4K (2160p)</option>
+                  <option value="1440">1440p</option>
+                  <option value="1080">1080p</option>
+                  <option value="720">720p</option>
+                  <option value="480">480p</option>
+                  <option value="360">360p</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setDefaultContainer">Default video container</label>
+                <select id="setDefaultContainer" class="input select">
+                  <option value="mp4">MP4</option>
+                  <option value="mkv">MKV</option>
+                  <option value="webm">WebM</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setDefaultAudioFormat">Default audio format</label>
+                <select id="setDefaultAudioFormat" class="input select">
+                  <option value="mp3">MP3</option>
+                  <option value="m4a">M4A</option>
+                  <option value="flac">FLAC</option>
+                  <option value="opus">Opus</option>
+                  <option value="wav">WAV</option>
+                </select>
+              </div>
+              <div class="control-group full-span">
+                <label class="field-label" for="setOutputTemplate">Output filename template</label>
+                <input id="setOutputTemplate" type="text" class="input" />
+                <div class="chip-row">
+                  <button type="button" class="mini-chip" data-insert="%(title)s">%(title)s</button>
+                  <button type="button" class="mini-chip" data-insert="%(uploader)s">%(uploader)s</button>
+                  <button type="button" class="mini-chip" data-insert="%(id)s">%(id)s</button>
+                  <button type="button" class="mini-chip" data-insert="%(upload_date)s">%(upload_date)s</button>
+                  <button type="button" class="mini-chip" data-insert="%(resolution)s">%(resolution)s</button>
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setDefaultSubfolder">Default subfolder</label>
+                <input id="setDefaultSubfolder" type="text" class="input" placeholder="Leave empty for root" />
+              </div>
+              <div class="control-group">
+                <label class="field-label" for="setSubLangs">Subtitle languages</label>
+                <input id="setSubLangs" type="text" class="input" placeholder="en.*,en" />
+              </div>
+              <div class="checks-row full-span">
+                <label class="check-label"><input type="checkbox" id="setEmbedMetadata" /> Embed metadata</label>
+                <label class="check-label"><input type="checkbox" id="setEmbedThumbnail" /> Embed thumbnail</label>
+                <label class="check-label"><input type="checkbox" id="setSubtitles" /> Download subtitles</label>
+                <label class="check-label"><input type="checkbox" id="setSponsorblock" /> SponsorBlock remove</label>
+                <label class="check-label"><input type="checkbox" id="setRestrictFilenames" /> ASCII-safe filenames</label>
+                <label class="check-label"><input type="checkbox" id="setNoPlaylist" /> Default to single video</label>
+              </div>
+            </div>
+            <div class="form-footer">
+              <button class="btn btn-primary" type="submit">Save Settings</button>
+            </div>
+          </form>
+
+          <div class="settings-side">
+            <div class="card">
+              <h2>Cookies (Optional)</h2>
+              <p class="muted">Upload a Netscape-format <code>cookies.txt</code> file for authenticated downloads. Stored inside the container's <code>/data</code> volume.</p>
+              <div class="cookie-status" id="cookieStatus">Checking…</div>
+              <div class="cookie-actions">
+                <label class="btn btn-secondary btn-sm file-btn">
+                  Upload cookies.txt
+                  <input type="file" id="cookiesInput" accept=".txt" hidden />
+                </label>
+                <button class="btn btn-danger btn-sm hidden" id="deleteCookiesBtn" type="button">Remove</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h2>System Info</h2>
+              <dl class="info-list" id="systemInfoList">
+                <div><dt>App version</dt><dd>—</dd></div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Media Preview Modal -->
+  <div id="previewModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal-backdrop" data-close-modal="true"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="previewTitle">Preview</h3>
+        <button class="icon-btn" data-close-modal="true" aria-label="Close preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="previewBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

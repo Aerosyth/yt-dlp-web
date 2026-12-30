@@ -1,0 +1,16 @@
+services:
+  yt-dlp-web:
+    image: ghcr.io/aerosyth/yt-dlp-web:latest
+    # To build locally instead, uncomment below:
+    # build: .
+    container_name: yt-dlp-web
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - MAX_CONCURRENT_DOWNLOADS=2
+      - DEFAULT_OUTPUT_TEMPLATE=%(title)s [%(id)s].%(ext)s
+      - TZ=UTC
+    volumes:
+      - ./downloads:/downloads
+      - ./data:/data
